@@ -1,13 +1,19 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
 
-const config = {
-	plugins: [sveltekit()],
-	server: {
-		fs: {
-		  // Allow serving files from one level up to the project root
-		  allow: ['..'],
-		},
-	  }
-};
-
-export default config;
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			adapter: adapter({
+				// default options are shown. On some platforms
+				// these options are set automatically — see below
+				pages: 'build',
+				assets: 'build',
+				fallback: undefined,
+				precompress: false,
+				strict: true
+			})
+		})
+	]
+});
