@@ -1,11 +1,24 @@
 # Variables / Parameters
-$imageDirectory = "C:\inetpub\wwwroot\JenaExperiment\images\"
-$jsonFile = "C:\inetpub\wwwroot\JenaExperiment\images.json"
+$originals = ".\originals\"
+$images = ".\images\"
+$lib = ".\lib\"
+$jsonFile = ".\images.json"
 $baseUrl = "http://www.bgc-jena.mpg.de/~freiland/biodiv/images/Bio"
 
 # Images Download
-$currentDate = Get-Date -date "2020-04-01"
+$currentDate = Get-Date -date "2026-12-01"
 $today = Get-Date
+
+# folder checks
+if(!(Test-Path $originals))
+{
+    New-Item -ItemType Directory -Path $originals
+}
+
+if(!(Test-Path $images))
+{
+    New-Item -ItemType Directory -Path $images
+}
 
 while($currentDate -le $today)
 {
@@ -14,22 +27,28 @@ while($currentDate -le $today)
     {
         $source = $baseUrl+$(Get-Date -format "yyyyMMdd" -date $currentDate)+"1400.jpg"
         $contentType = (Invoke-WebRequest $source -Method Head).Headers.'Content-Type'
-        $contentLength = (Invoke-WebRequest $source -Method Head).Headers.'Content-Length'
 
         if($contentType -eq "image/jpeg")
         {
-            $destination = $imageDirectory+$(Get-Date -format "yyyy-MM-dd" -date $currentDate)+".jpg"
-            if(Test-Path $destination) # -And ($contentLength -eq (Get-Item $destination).length)
+            $destination = $images+$(Get-Date -format "yyyy-MM-dd" -date $currentDate)+".jpg"
+            if(Test-Path $destination)
             {
                 Write-Output "The image for $(Get-Date -format "yyyy-MM-dd" -date $currentDate) was downloaded already."
                 continue;
             }
 
             Invoke-WebRequest $source -OutFile $destination
+
+            # image copy to originals
+            Copy-Item $destination -Destination $originals -Force
             
+            # image resolution
+            .\lib\ffmpeg.exe -i $destination -vf "scale=1280:720:force_original_aspect_ratio=decrease" $destination -y
+
             # image optimization
-            .\jpegoptim.exe --max=55 -o --strip-all $destination
-            .\jpegtran.exe -optimize $destination $destination
+            .\lib\jpegtran.exe -optimize $destination $destination
+            #.\lib\jpegoptim.exe --max=55 -o --strip-all $destination
+            
         }
         else
         {
@@ -54,7 +73,7 @@ while($currentDate -le $today)
 $jsonBase = @{}
 $list = New-Object System.Collections.ArrayList
 
-foreach($file in (Get-ChildItem $imageDirectory | Sort-Object -Property Name))
+foreach($file in (Get-ChildItem $images | Sort-Object -Property Name))
 {
     $list.Add($file.Name) | Out-Null
 }
