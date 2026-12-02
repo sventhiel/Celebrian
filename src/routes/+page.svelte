@@ -22,8 +22,8 @@
     }
 </script>
 
+<div id="gallery">
 {#if index >= 0}
-    <div id="xyz">
         {#await fetchImage(index)}
             <div id="spinner">... loading ...</div>
         {:then data}
@@ -31,7 +31,6 @@
         {:catch error}
             <div id="spinner">An error occurred. Could not load image.</div>
         {/await}
-    </div>
 
     <div id="buttons">
         <div id="buttons-left">
@@ -60,10 +59,15 @@
 {:else}
     ...loading...
 {/if}
+</div>
 
 <style>
-    img {
-        width: 100%;
+    #gallery img {
+      max-width: 80vw;
+      max-height: 80vh;
+      display: block;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
     }
 
     #xyz {
@@ -75,22 +79,27 @@
     }
 
     #buttons {
-        width: 100%;
-        display: flex;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+      width: inherit;
     }
 
-    #buttons-left {
-        text-align: left;
-        flex: 1; /*grow*/
+    #buttons-left{
+        text-align: left
     }
 
-    #buttons-right {
+    #buttons-right{
         text-align: right;
-        flex: 1; /*grow*/
     }
 
-    #date {
-        text-align: center;
-        flex: 1; /*grow*/
+    #gallery {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 20px auto;
+      max-width: 100%;
+      text-align: center;
     }
 </style>

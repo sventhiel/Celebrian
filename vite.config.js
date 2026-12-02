@@ -15,5 +15,16 @@ export default defineConfig({
 				strict: true
 			})
 		})
-	]
+	],
+	path: {
+		// Setze den Basis-Pfad für die Anwendung
+		base: '/JenaExperiment'
+	},
+	server: {
+		fs: {
+			// Erlaube Zugriff auf das übergeordnete Verzeichnis
+			// (wichtig, wenn images.json im Projekt-Root liegt)
+			allow: ['..', 'images.json', '../images.json']
+		}
+	}
 });
