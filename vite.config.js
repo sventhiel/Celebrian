@@ -24,7 +24,7 @@ export default defineConfig({
 		fs: {
 			// Erlaube Zugriff auf das übergeordnete Verzeichnis
 			// (wichtig, wenn images.json im Projekt-Root liegt)
-			allow: ['..', 'images.json', 'images']
+			allow: ['..', 'images.json', 'images', 'lib', 'originals']
 		}
 	}
 });
