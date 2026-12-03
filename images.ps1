@@ -6,7 +6,7 @@ $jsonFile = ".\images.json"
 $baseUrl = "http://www.bgc-jena.mpg.de/~freiland/biodiv/images/Bio"
 
 # Images Download
-$currentDate = Get-Date -date "2026-12-01"
+$currentDate = Get-Date -date "2020-01-01"
 $today = Get-Date
 
 # folder checks
@@ -41,7 +41,7 @@ while($currentDate -le $today)
 
             # image copy to originals
             Copy-Item $destination -Destination $originals -Force
-            
+
             # image resolution
             .\lib\ffmpeg.exe -i $destination -vf "scale=1280:720:force_original_aspect_ratio=decrease" $destination -y
 
